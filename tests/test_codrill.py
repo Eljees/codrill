@@ -70,3 +70,27 @@ def test_functions_with_too_many_code_lines_are_left_out():
     # The definition, four additions and the return: the doc line does not count.
     assert len(list(snippets_of_funcs([_long_func], max_code_lines=6))) == 1
     assert list(snippets_of_funcs([_long_func], max_code_lines=5)) == []
+
+
+def test_docstring_layout_does_not_change_the_code_limit():
+    def multiline(x, y):
+        """
+        Add two numbers together.
+        """
+        return x + y
+
+    funcs = [_sample_func, multiline]
+    snippets = list(snippets_of_funcs(funcs, max_code_lines=2, max_doc_lines=1))
+    assert len(snippets) == 2
+    assert snippets[1] == "multiline(x, y)\n'''Add two numbers together.'''"
+    assert list(snippets_of_funcs(funcs, max_code_lines=1)) == []
+
+
+def test_escaped_newline_counts_as_two_doc_lines_but_one_source_line():
+    def escaped(x):
+        """First line.\nSecond line."""
+        return x
+
+    assert list(snippets_of_funcs([escaped], max_code_lines=1)) == []
+    assert list(snippets_of_funcs([escaped], max_doc_lines=1)) == []
+    assert len(list(snippets_of_funcs([escaped], max_code_lines=2, max_doc_lines=2))) == 1
