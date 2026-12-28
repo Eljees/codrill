@@ -32,6 +32,7 @@ optimize learning.
 """
 
 import ast
+import warnings
 from inspect import getsourcelines, getdoc, ismodule, signature
 from random import choice
 
@@ -46,11 +47,16 @@ def callables_of_module(m):
 
 def _docstring_source_lines(source_lines):
     source = "".join(source_lines)
-    if source[0].isspace():
-        # Keep the indentation of nested definitions and multiline strings intact.
-        definition = ast.parse("if True:\n" + source).body[0].body[0]
-    else:
-        definition = ast.parse(source).body[0]
+    try:
+        with warnings.catch_warnings():
+            warnings.simplefilter("ignore")  # e.g. an invalid escape in a docstring
+            if source[0].isspace():
+                # Keep the indentation of nested definitions and multiline strings.
+                definition = ast.parse("if True:\n" + source).body[0].body[0]
+            else:
+                definition = ast.parse(source).body[0]
+    except SyntaxError:  # the lines of a lambda can be a part of a statement
+        return 0
     if not isinstance(
         definition, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)
     ):
