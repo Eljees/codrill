@@ -96,14 +96,15 @@ def test_escaped_newline_counts_as_two_doc_lines_but_one_source_line():
     assert len(list(snippets_of_funcs([escaped], max_code_lines=2, max_doc_lines=2))) == 1
 
 
-def _with_doc(func, doc):
+def _with_doc(func, doc="Add one."):
     func.__doc__ = doc
     return func
 
 
+# fmt: off
 _lambda_on_its_own_line = _with_doc(
-    lambda x: x + 1, "Add one."
-)  # fmt: skip
+    lambda x: x + 1)  # with the bracket, this line alone does not parse
+# fmt: on
 
 
 def test_source_lines_that_do_not_parse_alone_do_not_stop_the_listing():
